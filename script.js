@@ -278,7 +278,18 @@ playBtn.addEventListener("click", function (event) {
   event.stopPropagation();   // don't also count as a "next line" tap
   startGame();               // Let's Play -> the true/false game
 });
-replayBtn.addEventListener("click", startGame);
+replayBtn.addEventListener("click", () => {
+  const total = questions.length;
+  const correct = userAnswers.filter((ans, i) => ans === questions[i].answer).length;
+
+  if (correct === total) {
+    // All correct -> go to start screen
+    showScreen(startScreen);
+  } else {
+    // Any wrong -> reset quiz
+    startGame();
+  }
+});
 trueBtn.addEventListener("click", function () { selectAnswer(true); });
 falseBtn.addEventListener("click", function () { selectAnswer(false); });
 
@@ -292,4 +303,10 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   statementBox.addEventListener("mouseenter", () => {
     speakText(questions[currentQuestion].statement);
   });
+}
+
+if (userAnswers.every((ans, i) => ans === questions[i].answer)) {
+  replayBtn.textContent = "Play Again";
+} else {
+  replayBtn.textContent = "Retry";
 }
