@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save the Pond — True or False Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <img src="images/blur-pond.jpg" alt="" class="story-bg">
+  <main class="game-card">
+
+    <!-- ========== START SCREEN (full-screen game intro) ========== -->
+   <section id="start-screen" class="screen active">
+  <!-- panoramic pond scene fills the whole screen -->
+  <img src="images/pond.jpeg"
+       alt="A sunny pond landscape with lotus flowers, lily pads, a fish, trees, birds and a dragonfly"
+       class="start-bg">
+
+  <!-- drifting clouds -->
+  <!-- <img src="images/cloud.png" alt="" class="cloud cloud-1">
+  <img src="images/cloud.png" alt="" class="cloud cloud-2">
+  <img src="images/cloud.png" alt="" class="cloud cloud-3"> -->
+
+  <!-- title + button -->
+  <div class="start-content">
+    <h1 class="game-title" aria-label="Save the Pond">
+      <span class="t">S</span><span class="t">a</span><span class="t">v</span><span class="t">e</span><span class="t space"> </span><span class="t">t</span><span class="t">h</span><span class="t">e</span><span class="t space"> </span><span class="t">P</span><span class="t">o</span><span class="t">n</span><span class="t">d</span>
+    </h1>
+    <p class="tagline">Help Roshan protect the pond!</p>
+    <button id="start-btn" class="big-btn start-btn mega-btn">
+      <img src="images/icon-play.png" alt="" class="btn-icon">
+      Start
+    </button>
+  </div>
+
+  <!-- Roshan waving in the corner -->
+  <img src="images/roshan.png" alt="Roshan, a smiling boy, waving" class="start-boy">
+</section>
+
+
+    <!-- ========== STORY SCREEN (full-screen cutscene, like COC) ========== -->
+    <section id="story-screen" class="screen">
+
+      <!-- same world as the start screen -->
+      <img src="images/blur-pond.jpg" alt="" class="story-bg">
+      <div class="story-overlay" aria-hidden="true"></div>
+
+      <!-- drifting clouds -->
+      <img src="images/cloud.png" alt="" class="cloud cloud-1">
+      <img src="images/cloud.png" alt="" class="cloud cloud-3">
+
+      <div class="story-layout">
+
+        <!-- left side corner: boy character + speech bubble -->
+        <div class="story-left">
+          <div class="speech-bubble" id="speech-bubble">
+            <span class="speaker-tag">narration</span>
+            <p id="dialogue-text" class="dialogue-text"></p>
+            <div id="dialogue-dots" class="dialogue-dots" aria-hidden="true"></div>
+            <span id="tap-hint" class="tap-hint">
+              Tap to continue
+              <img src="images/icon-next.png" alt="" class="hint-icon">
+            </span>
+            <button id="play-btn" class="big-btn start-btn hidden">
+              <img src="images/icon-play.png" alt="" class="btn-icon">
+              Let's Play
+            </button>
+          </div>
+          <img src="images/roshan.png" alt="Roshan, a smiling boy, waving" class="boy-img">
+        </div>
+
+        <!-- right side: photo of the class visit -->
+        <div class="story-right">
+          <div class="photo-frame">
+            <img src="images/pond-with-kids.jpeg" alt="Children standing on the bank of a pond, watching the lotus, lily pads and fish" class="scene-img">
+            <span class="photo-caption">Roshan's class at the pond</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== QUESTION SCREEN ========== -->
+    <section id="question-screen" class="screen">
+      <div class="progress-row">
+        <span id="progress-text" class="progress-text">Question 1 of 10</span>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- <img src="images/pond-small.png" alt="A pond with a lotus flower, lily pad and a fish" class="pond-img pond-img-small"> -->
+
+      <div id="statement-box" class="statement-box">
+        <p id="statement-text" class="statement-text"></p>
+      </div>
+
+      <div class="answer-row">
+        <button id="true-btn" class="big-btn true-btn">
+          <img src="images/icon-tick.png" alt="" class="btn-icon">
+          TRUE
+        </button>
+        <button id="false-btn" class="big-btn false-btn">
+          <img src="images/icon-cross.png" alt="" class="btn-icon">
+          FALSE
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== RESULT SCREEN ========== -->
+    <section id="result-screen" class="screen">
+
+      <img id="result-badge" src="images/badge-trophy.png" alt="Result badge" class="result-badge">
+
+      <h2 class="result-title">Your Results</h2>
+
+      <div class="score-grid">
+        <div class="score-card total">
+          <span id="total-count" class="score-number">10</span>
+          <span class="score-label">Questions</span>
+        </div>
+        <div class="score-card correct">
+          <span id="correct-count" class="score-number">0</span>
+          <span class="score-label">Correct</span>
+        </div>
+        <div class="score-card wrong">
+          <span id="wrong-count" class="score-number">0</span>
+          <span class="score-label">Wrong</span>
+        </div>
+      </div>
+
+      <p id="score-percent" class="score-percent">Score: 0%</p>
+      <p id="feedback-message" class="feedback"></p>
+
+      <button id="replay-btn" class="big-btn start-btn">
+        <!-- <img src="images/icon-replay.png" alt="" class="btn-icon"> -->
+        Play Again
+      </button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,814 @@
+/* ============================================
+   Save the Pond — kid-friendly True/False game
+   ============================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --sky-top: #8FE3FF;
+  --sky-bottom: #D7F8E8;
+  --true-green: #34C759;
+  --true-green-dark: #259544;
+  --false-red: #FF6B6B;
+  --false-red-dark: #D94848;
+  --card-white: #FFFFFF;
+  --ink: #2B4162;
+}
+
+body {
+  font-family: 'Fredoka', 'Comic Sans MS', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ---------- floating bubbles in background ---------- */
+.bubbles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bubble {
+  position: absolute;
+  bottom: -60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  animation: floatUp 12s linear infinite;
+}
+
+.b1 { left: 8%;  width: 26px; height: 26px; animation-duration: 11s; }
+.b2 { left: 28%; width: 16px; height: 16px; animation-duration: 14s; animation-delay: 3s; }
+.b3 { left: 55%; width: 32px; height: 32px; animation-duration: 13s; animation-delay: 1s; }
+.b4 { left: 75%; width: 18px; height: 18px; animation-duration: 10s; animation-delay: 5s; }
+.b5 { left: 90%; width: 24px; height: 24px; animation-duration: 15s; animation-delay: 2s; }
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 0.9; }
+  to   { transform: translateY(-110vh); opacity: 0; }
+}
+
+/* ---------- main card ---------- */
+.game-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 760px;
+  background: var(--card-white);
+  border-radius: 28px;
+  box-shadow: 0 12px 30px rgba(43, 65, 98, 0.18);
+  padding: 28px 24px;
+  text-align: center;
+  
+}
+
+/* ---------- screens (only one visible) ---------- */
+.screen {
+  display: none;
+  animation: pop 0.4s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- pond pictures ---------- */
+.pond-img {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.pond-img-small {
+  max-width: 300px;
+  animation: floaty 4s ease-in-out infinite alternate;
+}
+
+@keyframes floaty {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-6px); }
+}
+
+/* ============================================
+   START SCREEN  (full-screen game intro)
+   ============================================ */
+
+#start-screen.active {
+  position: fixed;            /* cover the whole page, no card */
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* panoramic scene as the backdrop */
+.start-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* drifting clouds */
+.cloud {
+  position: absolute;
+  z-index: -1;
+  opacity: 0.95;
+  animation: drift linear infinite;
+}
+
+.cloud-1 { top: 6%;  width: 220px; animation-duration: 55s; }
+.cloud-2 { top: 16%; width: 150px; animation-duration: 75s; animation-delay: -30s; opacity: 0.8; }
+.cloud-3 { top: 28%; width: 110px; animation-duration: 95s; animation-delay: -60s; opacity: 0.65; }
+
+@keyframes drift {
+  from { left: -260px; }
+  to   { left: 110%; }
+}
+
+/* centered title + button */
+.start-content {
+  position: relative;
+  text-align: center;
+  padding: 16px;
+  margin-bottom: 8vh;
+}
+
+.game-title {
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 10px;
+  letter-spacing: 2px;
+  text-shadow:
+    0 3px 0 #1B7FBF,
+    0 6px 0 #16699E,
+    0 9px 0 #11537D,
+    0 14px 22px rgba(17, 60, 92, 0.45);
+}
+
+/* each letter bounces in, then gently waves forever */
+.game-title .t {
+  display: inline-block;
+  animation:
+    letterIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    wave 2.6s ease-in-out infinite;
+}
+
+.game-title .t.space { width: 0.4em; }
+
+/* staggered delays for the bounce-in and the wave */
+.game-title .t:nth-child(1)  { animation-delay: 0.05s, 0.00s; }
+.game-title .t:nth-child(2)  { animation-delay: 0.10s, 0.12s; }
+.game-title .t:nth-child(3)  { animation-delay: 0.15s, 0.24s; }
+.game-title .t:nth-child(4)  { animation-delay: 0.20s, 0.36s; }
+.game-title .t:nth-child(5)  { animation-delay: 0.25s, 0.48s; }
+.game-title .t:nth-child(6)  { animation-delay: 0.30s, 0.60s; }
+.game-title .t:nth-child(7)  { animation-delay: 0.35s, 0.72s; }
+.game-title .t:nth-child(8)  { animation-delay: 0.40s, 0.84s; }
+.game-title .t:nth-child(9)  { animation-delay: 0.45s, 0.96s; }
+.game-title .t:nth-child(10) { animation-delay: 0.50s, 1.08s; }
+.game-title .t:nth-child(11) { animation-delay: 0.55s, 1.20s; }
+.game-title .t:nth-child(12) { animation-delay: 0.60s, 1.32s; }
+.game-title .t:nth-child(13) { animation-delay: 0.65s, 1.44s; }
+
+@keyframes letterIn {
+  from { transform: translateY(-60px) scale(0.3); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes wave {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+
+.tagline {
+  display: inline-block;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  font-weight: 600;
+  color: #1B7FBF;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: 10px 26px;
+  margin: 8px 20px 28px;
+  box-shadow: 0 6px 14px rgba(17, 60, 92, 0.18);
+  animation: letterIn 0.6s 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* supersized glossy start button */
+.mega-btn {
+  display: inline-flex;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  padding: 20px 56px;
+  min-height: 72px;
+  border: 4px solid #FFFFFF;
+  position: relative;
+  overflow: hidden;
+  animation:
+    letterIn 0.6s 1s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    pulse 1.8s 1.8s ease-in-out infinite;
+}
+
+/* shine sweeping across the button */
+.mega-btn::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: -40%;
+  width: 30%;
+  height: 120%;
+  background: rgba(255, 255, 255, 0.45);
+  transform: skewX(-22deg);
+  animation: shine 2.6s ease-in-out infinite;
+}
+
+@keyframes shine {
+  0%       { left: -45%; }
+  55%, 100% { left: 130%; }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+.mega-btn .btn-icon {
+  width: 30px;
+  height: 30px;
+}
+
+/* Roshan waving in the bottom-right corner */
+/* Move Roshan like the girl's position in your reference */
+.start-boy {
+  position: absolute;
+      left: 74%;
+    bottom: -11%;
+    width: clamp(158px, 44vw, 400px);  /* scale to match girl's size */
+     transform: scaleX(-1); /* flip horizontally to wave from the right */
+  z-index: 10;         /* keep above background */
+  animation: floaty 3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* ============================================
+   STORY SCREEN  (COC-style talking character)
+   Shown FULL SCREEN, outside the white card.
+   ============================================ */
+
+#story-screen.active {
+  position: fixed;          /* break out of the card, cover the whole page */
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(16px, 4vw, 48px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* same pond world behind the cutscene */
+.story-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+}
+
+/* soft dark vignette so characters and text pop */
+.story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(180deg,
+      rgba(20, 50, 80, 0.18) 0%,
+      rgba(20, 50, 80, 0.02) 30%,
+      rgba(10, 50, 35, 0.05) 70%,
+      rgba(10, 50, 35, 0.32) 100%);
+  pointer-events: none;
+}
+
+.story-layout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(16px, 4vw, 48px);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  flex: 1;
+  cursor: pointer;            /* whole screen is tappable to continue */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* left corner: speech bubble above the boy */
+.story-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  max-width: 460px;
+}
+
+.boy-img {
+  position: relative;     /* ensure it's relative inside story layout */
+  left: -31%;               /* horizontal shift like girl */
+  bottom: -180px;              /* vertical alignment */
+  width: clamp(140px, 50vw, 400px); /* adjust size */
+  z-index: 15;
+  animation: floaty 3s ease-in-out infinite alternate;
+}
+
+/* the speech bubble */
+.speech-bubble {
+  position: relative;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF8E8 100%);
+  border: 4px solid #F0C75E;
+  border-radius: 26px;
+  box-shadow:
+    0 6px 0 #D9A93C,
+    0 18px 34px rgba(17, 60, 92, 0.3);
+  padding: clamp(20px, 2.5vw, 28px);
+  padding-top: clamp(26px, 3vw, 34px);
+  margin-bottom: -193px;
+  width: 100%;
+  max-width: 460px;
+  animation: bubblePop 0.3s ease;
+}
+
+/* name chip on top of the bubble */
+.speaker-tag {
+  position: absolute;
+  top: -18px;
+  left: 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #FFB347, #FF8C1A);
+  border: 3px solid #FFFFFF;
+  border-radius: 999px;
+  padding: 5px 18px;
+  box-shadow: 0 4px 10px rgba(217, 115, 10, 0.4);
+}
+
+/* progress dots: one per dialogue line */
+.dialogue-dots {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.dialogue-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #EAD9A8;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.dialogue-dots .dot.done {
+  background: #F0C75E;
+}
+
+.dialogue-dots .dot.active {
+  background: #FF8C1A;
+  transform: scale(1.35);
+}
+
+.hint-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-left: 2px;
+  animation: nudge 1s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(5px); }
+}
+
+/* tail pointing down to the boy */
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -20px;
+  left: 58px;
+  width: 0;
+  height: 0;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 22px solid #F0C75E;
+}
+
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 63px;
+  width: 0;
+  height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 16px solid #FFF8E8;
+  z-index: 1;
+}
+
+@keyframes bubblePop {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.dialogue-text {
+  font-size: clamp(1.08rem, 1.6vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink);
+  min-height: 110px;
+}
+
+.tap-hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #C09A3E;
+  text-align: right;
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* the Let's Play button appears inside the bubble after the last line */
+.speech-bubble .big-btn {
+  margin-top: 14px;
+  width: 100%;
+}
+
+/* right side: the class photo in a tilted frame */
+.story-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+}
+
+.photo-frame {
+  position: relative;
+  background: #FFFFFF;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  box-shadow:
+    0 8px 0 rgba(17, 60, 92, 0.12),
+    0 24px 44px rgba(17, 60, 92, 0.35);
+  transform: rotate(2.2deg);
+  animation: photoFloat 4.5s ease-in-out infinite alternate;
+  max-width: 640px;
+  width: 100%;
+}
+
+/* sticky-tape corners */
+.photo-frame::before,
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  width: 86px;
+  height: 30px;
+  background: rgba(255, 226, 130, 0.85);
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(17, 60, 92, 0.18);
+}
+
+.photo-frame::before {
+  top: -14px;
+  left: -22px;
+  transform: rotate(-38deg);
+}
+
+.photo-frame::after {
+  top: -14px;
+  right: -22px;
+  transform: rotate(38deg);
+}
+
+@keyframes photoFloat {
+  from { transform: rotate(2.2deg) translateY(0); }
+  to   { transform: rotate(1.2deg) translateY(-10px); }
+}
+
+.scene-img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+}
+
+.photo-caption {
+  display: block;
+  text-align: center;
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  font-weight: 600;
+  color: #5A718F;
+  padding: 10px 4px 4px;
+}
+
+/* ---------- big buttons ---------- */
+.big-btn {
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  padding: 16px 32px;
+  min-height: 60px;        /* touch friendly */
+  min-width: 140px;
+  cursor: pointer;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.big-btn:hover  { transform: translateY(-3px) scale(1.03); filter: brightness(1.05); }
+.big-btn:active { transform: translateY(1px) scale(0.97); }
+
+.big-btn:focus-visible {
+  outline: 4px solid #1B7FBF;
+  outline-offset: 3px;
+}
+
+.start-btn {
+  background: linear-gradient(180deg, #FFB347, #FF8C1A);
+  box-shadow: 0 6px 0 #D9730A, 0 10px 18px rgba(255, 140, 26, 0.35);
+}
+
+.true-btn {
+  background: linear-gradient(180deg, #4ADE80, var(--true-green));
+  box-shadow: 0 6px 0 var(--true-green-dark), 0 10px 18px rgba(52, 199, 89, 0.35);
+}
+
+.false-btn {
+  background: linear-gradient(180deg, #FF8E8E, var(--false-red));
+  box-shadow: 0 6px 0 var(--false-red-dark), 0 10px 18px rgba(255, 107, 107, 0.35);
+}
+
+/* ---------- question screen ---------- */
+.progress-row {
+  margin-bottom: 12px;
+}
+
+.progress-text {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1B7FBF;
+  margin-bottom: 8px;
+}
+
+.progress-bar {
+  height: 14px;
+  background: #E3F4FD;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4FC3F7, #34C759);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.statement-box {
+  background: #F2FBFF;
+  border: 3px dashed #4FC3F7;
+  border-radius: 22px;
+  padding: 24px 18px;
+  margin: 16px auto 22px;
+  max-width: 520px;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.statement-box.fade-out {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.statement-text {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.4;
+   user-select: none;              /* prevent text selection on tap */
+  -webkit-tap-highlight-color: transparent; /* remove tap highlight */
+
+}
+
+/* Only apply hover on devices with hover capability */
+@media (hover: hover) and (pointer: fine) {
+  .statement-box:hover {
+    border-color: #1ca7ec; /* example hover effect */
+    box-shadow: 0 4px 12px rgba(28, 167, 236, 0.2);
+  }
+}
+
+.answer-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.answer-row .big-btn {
+  flex: 1;
+  max-width: 210px;
+}
+
+/* ---------- result screen ---------- */
+.result-badge {
+  width: 96px;
+  height: 96px;
+  display: block;
+  margin: 0 auto 6px;
+  animation: bounce 1s ease infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px); }
+}
+
+.result-title {
+  font-size: 1.9rem;
+  color: #1B7FBF;
+  margin: 6px 0 18px;
+}
+
+.score-grid {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.score-card {
+  flex: 1;
+  min-width: 90px;
+  max-width: 130px;
+  border-radius: 18px;
+  padding: 14px 8px;
+  box-shadow: 0 4px 10px rgba(43, 65, 98, 0.12);
+}
+
+.score-card.total   { background: #E3F4FD; }
+.score-card.correct { background: #E5F9EC; }
+.score-card.wrong   { background: #FFE9E9; }
+
+.score-number {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.score-card.total .score-number   { color: #1B7FBF; }
+.score-card.correct .score-number { color: var(--true-green-dark); }
+.score-card.wrong .score-number   { color: var(--false-red-dark); }
+
+.score-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #5A718F;
+}
+
+.score-percent {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #FF8C1A;
+  margin-bottom: 10px;
+}
+
+.feedback {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  background: #FFF8E1;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 22px;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- small screens: stack the story layout ---------- */
+@media (max-width: 700px) {
+  #story-screen.active {
+    justify-content: flex-start;
+  }
+
+  .story-layout {
+    flex-direction: column-reverse;   /* scene on top, boy + bubble below */
+    align-items: center;
+    min-height: 0;
+    gap: 14px;
+  }
+
+  .story-right {
+    width: 100%;
+    align-self: auto;
+  }
+
+  .story-left {
+    width: 100%;
+    max-width: 100%;
+    align-items: flex-start;
+  }
+
+  .speech-bubble {
+    max-width: 100%;
+  }
+
+  .boy-img {
+    width: 120px;
+  }
+
+  .photo-frame {
+    transform: rotate(0deg);
+    animation: none;
+    padding: 10px 10px 8px;
+  }
+
+  .photo-frame::before,
+  .photo-frame::after {
+    width: 60px;
+    height: 22px;
+  }
+}
+
+@media (max-width: 420px) {
+  .game-card { padding: 22px 16px; border-radius: 22px; }
+  .start-boy { width: 110px; right: 4px; }
+  .start-content { margin-bottom: 16vh; }
+  .dialogue-text { font-size: 1rem; min-height: 96px; }
+  .statement-text { font-size: 1.2rem; }
+  .big-btn { font-size: 1.1rem; padding: 14px 22px; }
+  .answer-row { gap: 10px; }
+}
+
+/* ---------- respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .pond-img-small, .result-badge, .boy-img, .tap-hint { animation: none; }
+  .screen, .speech-bubble { animation: none; }
+  .cloud, .start-boy, .mega-btn, .mega-btn::after,
+  .game-title .t, .tagline, .photo-frame, .hint-icon { animation: none; }
+}
